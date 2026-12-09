@@ -1,0 +1,6 @@
+apiVersion: v2
+name: svc-redis
+description: Standalone Redis instance for Fast IT's RAG applications
+type: application
+version: 0.1.0
+appVersion: "8"

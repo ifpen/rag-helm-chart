@@ -1,0 +1,8 @@
+image:
+  repository: docker.io/library/redis
+  tag: "8"
+
+podSecurityContext:
+  fsGroup: 999
+
+resources: {}
