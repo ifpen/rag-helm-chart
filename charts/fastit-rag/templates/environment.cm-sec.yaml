@@ -1,0 +1,26 @@
+{{ if and (empty .Values.env.config.existingConfigMap) .Values.env.config.createConfigMap }}
+---
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: {{ include "fastit-rag.configmapName" . }}
+  labels:
+    {{- include "fastit-rag.labels" . | nindent 4 }}
+data:
+  {{- include "fastit-rag.configData" . | nindent 2 }}
+{{ end }}
+
+{{ if and (empty .Values.env.secret.existingSecret)  .Values.env.secret.createSecret }}
+---
+apiVersion: v1
+kind: Secret
+metadata:
+  name: {{ include "fastit-rag.secretName" . }}
+  labels:
+    {{- include "fastit-rag.labels" . | nindent 4 }}
+type: Opaque
+stringData:
+  {{- range $key, $value := .Values.env.secret.values }}
+  {{ $key }}: {{ $value | toString | quote }}
+  {{- end }}
+{{ end }}

@@ -1,0 +1,50 @@
+{{- if .Values.monitoring.enabled }}
+{{- $api := dict "root" . "component" "api" }}
+apiVersion: monitoring.coreos.com/v1
+kind: ServiceMonitor
+metadata:
+  name: {{ printf "%s-%s" .Release.Namespace (include "fastit-rag.fullname" .) }}
+  namespace: {{ .Values.monitoring.namespace | quote }}
+  labels:
+    {{- toYaml .Values.monitoring.labels | nindent 4 }}
+spec:
+  namespaceSelector:
+    matchNames:
+      - {{ .Release.Namespace | quote }}
+  selector:
+    matchLabels:
+      {{- include "fastit-rag.componentSelectorLabels" $api | nindent 6 }}
+  endpoints:
+    - port: http
+      path: {{ .Values.monitoring.serviceMonitor.path | quote }} # Not sure about adding this
+      interval: {{ .Values.monitoring.serviceMonitor.interval | quote }}
+      scrapeTimeout: {{ .Values.monitoring.serviceMonitor.scrapeTimeout | quote }}
+{{- end }}
+
+---
+{{- if .Values.monitoring.prometheusRule.create }}
+{{- $serviceName := include "fastit-rag.fullname" . }}
+{{- $rule := .Values.monitoring.prometheusRule }}
+{{- $labels := mergeOverwrite (deepCopy .Values.monitoring.labels) $rule.labels }}
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: {{ printf "%s-%s-rules" .Release.Namespace $serviceName }}
+  namespace: {{ .Values.monitoring.namespace | quote }}
+  labels:
+    {{- toYaml $labels | nindent 4 }}
+spec:
+  groups:
+    - name: {{ printf "%s-%s-%s" .Values.monitoring.prometheusRule.namePrefix .Release.Namespace $serviceName | quote }}
+      rules:
+        - alert: RagApiScrapeTargetDown
+          expr: |
+            up{namespace={{ .Release.Namespace | quote }},service={{ $serviceName | quote }},endpoint="http"} == 0
+            or
+            absent(up{namespace={{ .Release.Namespace | quote }},service={{ $serviceName | quote }},endpoint="http"})
+          for: {{ $rule.for | quote }}
+          labels:
+            severity: {{ $rule.severity | quote }}
+          annotations:
+            message: {{ printf "Prometheus cannot scrape an expected HTTP target for %s/%s." .Release.Namespace $serviceName | quote }}
+{{- end }}

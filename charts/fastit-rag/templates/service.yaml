@@ -1,0 +1,17 @@
+{{- $api := dict "root" . "component" "api" -}}
+apiVersion: v1
+kind: Service
+metadata:
+  name: {{ include "fastit-rag.fullname" . }}
+  labels:
+    {{- include "fastit-rag.componentLabels" $api | nindent 4 }}
+  annotations: {}
+spec:
+  type: {{ .Values.service.type }}
+  selector:
+    {{- include "fastit-rag.componentSelectorLabels" $api | nindent 4 }}
+  ports:
+    - name: http
+      port: {{ .Values.service.port }}
+      targetPort: http
+      protocol: TCP

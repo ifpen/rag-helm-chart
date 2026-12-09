@@ -1,0 +1,24 @@
+apiVersion: v2
+name: fastit-rag
+description: A Helm chart for Kubernetes
+
+type: application
+version: 0.1.0
+appVersion: "1.16.0"
+
+dependencies:
+  - name: svc-redis
+    alias: redis
+    version: 0.1.0
+    repository: file://../svc-redis
+    condition: redis.enabled
+  - name: svc-postgres
+    alias: postgres
+    version: 0.2.0-rc.1
+    repository: https://ifpen.github.io/fast-it-helm-chart
+    condition: postgres.enabled
+  - name: env-cilium-netpols
+    alias: ciliumNetpol
+    version: 0.1.0
+    repository: file://../env-cilium-netpols
+    condition: ciliumNetpol.enabled
