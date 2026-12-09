@@ -1,0 +1,19 @@
+{{- range $name, $policy := .Values.policies }}
+---
+apiVersion: cilium.io/v2
+kind: CiliumNetworkPolicy
+metadata:
+  name: {{ $name | quote }}
+  namespace: {{ $.Release.Namespace | quote }}
+  {{- with $policy.labels }}
+  labels:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+  {{- with $policy.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  {{- $spec := required (printf "policies.%s.spec is required" $name) $policy.spec }}
+  {{- tpl (toYaml $spec) $ | nindent 2 }}
+{{- end }}
