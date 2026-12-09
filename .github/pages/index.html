@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Fast-IT Helm Charts</title>
-<meta name="description" content="Dépôt Helm des charts Fast-IT : webapp, webcomponent, svc-postgres, svc-mongodb.">
+<title>RAG Helm Charts</title>
+<meta name="description" content="Dépôt Helm des charts RAG : fastit-rag, svc-redis, env-cilium-netpols.">
 <style>
   :root {
     --bg: #f6f7f9;
@@ -184,8 +184,8 @@
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="2.5"/><path d="M12 3v6.5M12 14.5V21M3 12h6.5M14.5 12H21M5.6 5.6l4.6 4.6M13.8 13.8l4.6 4.6M18.4 5.6l-4.6 4.6M10.2 13.8l-4.6 4.6"/></svg>
       Dépôt Helm
     </span>
-    <h1>Fast-IT Helm Charts</h1>
-    <p class="lead">Charts pour déployer des applications web Fast-IT sur Kubernetes : composants front et back, bases PostgreSQL (CloudNativePG) et MongoDB, assemblés par le meta-chart <code>webapp</code>.</p>
+    <h1>RAG Helm Charts</h1>
+    <p class="lead">Charts pour déployer l'application RAG sur Kubernetes : API et workers Celery, Redis, PostgreSQL et politiques réseau Cilium, assemblés par le chart <code>fastit-rag</code>.</p>
     <div class="header-links">
       <a id="link-repo" href="#">Code source sur GitHub</a>
       <a id="link-releases" href="#">Releases</a>
@@ -197,10 +197,10 @@
         <span>Ajouter le dépôt</span>
         <button class="copy" data-copy-target="setup-cmd">Copier</button>
       </div>
-<pre id="setup-cmd"><span class="p">$ </span>helm repo add <span class="a" data-alias>fastit</span> <span data-repo-url></span>
+<pre id="setup-cmd"><span class="p">$ </span>helm repo add <span class="a" data-alias>ifpen-rag</span> <span data-repo-url></span>
 <span class="p">$ </span>helm repo update
-<span class="p">$ </span>helm search repo <span data-alias>fastit</span>/ --versions          <span class="c"># versions de production</span>
-<span class="p">$ </span>helm search repo <span data-alias>fastit</span>/ --versions --devel  <span class="c"># avec les release candidates</span></pre>
+<span class="p">$ </span>helm search repo <span data-alias>ifpen-rag</span>/ --versions          <span class="c"># versions de production</span>
+<span class="p">$ </span>helm search repo <span data-alias>ifpen-rag</span>/ --versions --devel  <span class="c"># avec les release candidates</span></pre>
     </div>
   </header>
 
@@ -242,7 +242,7 @@
   var repoUrl = (location.origin + location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
   var owner = location.hostname.split(".")[0];
   var repoName = location.pathname.split("/").filter(Boolean)[0] || "";
-  var alias = "fastit";
+  var alias = "ifpen-rag";
   var ghUrl = "https://github.com/" + owner + "/" + repoName;
 
   document.querySelectorAll("[data-repo-url]").forEach(function (el) { el.textContent = repoUrl; });
