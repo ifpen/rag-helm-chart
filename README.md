@@ -1,6 +1,6 @@
-# Fast-IT Helm charts
+# RAG Helm charts
 
-Charts Helm Fast-IT, publiés comme dépôt Helm sur GitHub Pages :
+Charts Helm de l'application RAG, publiés comme dépôt Helm sur GitHub Pages :
 
 ```bash
 helm repo add ifpen-rag https://ifpen.github.io/rag-helm-chart
@@ -9,12 +9,15 @@ helm search repo ifpen-rag/ --versions           # versions de production
 helm search repo ifpen-rag/ --versions --devel   # avec les release candidates
 ```
 
-| Chart          | Description                                              |
-|----------------|----------------------------------------------------------|
-| [`todo`](charts/todo/README.md) | Helm chart rag               |
+| Chart                                             | Description                                    |
+|---------------------------------------------------|------------------------------------------------|
+| [`fastit-rag`](charts/fastit-rag)                 | Application RAG : API, workers Celery, ingress |
+| [`svc-redis`](charts/svc-redis)                   | Instance Redis autonome                        |
+| [`env-cilium-netpols`](charts/env-cilium-netpols) | Politiques réseau Cilium                       |
 
-`todo` référence les autres charts en `file://../<chart>` : ils sont
-embarqués dans son package à la publication.
+`fastit-rag` référence `svc-redis` et `env-cilium-netpols` en `file://../<chart>` :
+ils sont embarqués dans son package à la publication. `svc-postgres` provient
+du dépôt Helm `https://ifpen.github.io/fast-it-helm-chart`.
 
 ## Versionnement et gitflow
 
