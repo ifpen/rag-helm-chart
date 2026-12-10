@@ -45,6 +45,11 @@ spec:
             - name: http
               containerPort: {{ .Values.containerPort }}
               protocol: TCP
+            {{- if .Values.mcp.enabled }}
+            - name: mcp
+              containerPort: {{ .Values.mcp.containerPort }}
+              protocol: TCP
+            {{- end }}
           {{- if .Values.postgres.enabled }}
           env:
             - name: POSTGRES_USER

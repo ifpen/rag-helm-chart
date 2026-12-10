@@ -176,6 +176,23 @@ env:
     values: {}
 
 
+mcp:
+  enabled: false
+  containerPort: 5002
+
+  service:
+    # Different service port from API
+    port: 8080
+    type: ClusterIP
+
+  ingress:
+    enabled: false
+    hosts:
+      - host: chart-example.local
+        paths:
+          - path: /
+            pathType: ImplementationSpecific
+    tls: []
 
 ## All about the monitoring stack
 monitoring:
