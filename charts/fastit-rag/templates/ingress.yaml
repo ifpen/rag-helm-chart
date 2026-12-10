@@ -1,45 +1,71 @@
-{{- if .Values.ingress.enabled -}}
+{{- $apiIngress := .Values.ingress | default dict -}}
+{{- $mcp := .Values.mcp | default dict -}}
+{{- $mcpIngress := $mcp.ingress | default dict -}}
+
+{{- $ingresses := list -}}
+
+{{- if $apiIngress.enabled -}}
+  {{- $ingresses = append $ingresses (dict
+    "config" $apiIngress
+    "portName" "http"
+  ) -}}
+{{- end -}}
+
+{{- if and $mcp.enabled $mcpIngress.enabled -}}
+  {{- $ingresses = append $ingresses (dict
+    "config" $mcpIngress
+    "portName" "mcp"
+  ) -}}
+{{- end -}}
+
+{{- if $ingresses -}}
+{{- $tls := list -}}
+{{- range $ingresses -}}
+  {{- $tls = concat $tls (.config.tls | default list) -}}
+{{- end -}}
+
 apiVersion: networking.k8s.io/v1
 kind: Ingress
 metadata:
   name: {{ include "fastit-rag.fullname" . }}
   labels:
     {{- include "fastit-rag.labels" . | nindent 4 }}
-  {{- with .Values.ingress.annotations }}
+  {{- with $apiIngress.annotations }}
   annotations:
     {{- toYaml . | nindent 4 }}
   {{- end }}
 spec:
-  {{- with .Values.ingress.className }}
+  {{- with $apiIngress.className }}
   ingressClassName: {{ . }}
   {{- end }}
-  {{- if .Values.ingress.tls }}
+  {{- with $tls }}
   tls:
-    {{- range .Values.ingress.tls }}
+    {{- range . }}
     - hosts:
         {{- range .hosts }}
         - {{ tpl . $ | quote }}
         {{- end }}
       {{- with .secretName }}
-      secretName: {{ . | quote }}
+      secretName: {{ tpl . $ | quote }}
       {{- end }}
     {{- end }}
   {{- end }}
   rules:
-    {{- range .Values.ingress.hosts }}
+    {{- range $ingresses }}
+    {{- $portName := .portName }}
+    {{- range .config.hosts }}
     - host: {{ tpl .host $ | quote }}
       http:
         paths:
           {{- range .paths }}
-          - path: {{ .path }}
-            {{- with .pathType }}
-            pathType: {{ . }}
-            {{- end }}
+          - path: {{ .path | default "/" | quote }}
+            pathType: {{ .pathType | default "Prefix" }}
             backend:
               service:
                 name: {{ include "fastit-rag.fullname" $ }}
                 port:
-                  number: {{ $.Values.service.port }}
+                  name: {{ $portName }}
           {{- end }}
+    {{- end }}
     {{- end }}
 {{- end }}
