@@ -14,7 +14,7 @@ dependencies:
     condition: redis.enabled
   - name: svc-postgres
     alias: postgres
-    version: 0.2.0-rc.1
+    version: 0.2.0-rc.2
     repository: https://ifpen.github.io/fast-it-helm-chart
     condition: postgres.enabled
   - name: env-cilium-netpols
